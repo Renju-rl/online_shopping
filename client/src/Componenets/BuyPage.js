@@ -1,56 +1,76 @@
-// import React, { useState } from "react";
+// import React from "react";
 
-// function BuyPage({ Buy, onCancel, onDelete }) {
+// function BuyPage({ Buy, onCancel, onConfirm }) {
 
-//     const [error, setError] = useState('');
-
-//     const handlebuysubmit = () => {
-//         if (!Buy) {
-//             setError('First select the product');
-//             return;
-//         }
-
-//         setError('');
-//     };
+//     if (!Buy) {
+//         return <h3>No product selected</h3>;
+//     }
 
 //     return (
-//         <div>
-//             {Buy && (
-//                 <div>
-//                     <h2>{Buy.name}</h2>
+//         <div className="buy-container">
 
-//                     <p>Price: ₹{Buy.price}</p>
+//             <h2>Purchase Details</h2>
 
-//                     <p>Quantity: {Buy.quantity}</p>
+//             <div className="buy-card">
 
-//                     <p>Total Amount: ₹{Buy.totalPrice}</p>
+//                 <h3>{Buy.name}</h3>
 
-//                     <button onClick={handlebuysubmit}>
-//                         Buy
-//                     </button>
+//                 <p>Price: ₹{Buy.price}</p>
 
-//                     <button onClick={onCancel}>
+//                 <p>Quantity: {Buy.quantity}</p>
+
+//                 <h4>Total Price: ₹{Buy.totalPrice}</h4>
+
+//                 <div className="buy-buttons">
+
+//                     <button
+//                         className="btn btn-secondary"
+//                         onClick={onCancel}
+//                     >
 //                         Cancel
 //                     </button>
 
-//                     <button onClick={() => onDelete(Buy.id)}>Remove</button>
-//                 </div>
-//             )}
+//                     <button
+//                         className="btn btn-danger"
+//                         onClick={onConfirm}
+//                     >
+//                         Confirm Buy
+//                     </button>
 
-//             {error && <p>{error}</p>}
+//                 </div>
+
+//             </div>
+
 //         </div>
 //     );
 // }
 
 // export default BuyPage;
 
-
 import React from "react";
+import { Products } from "./ProductDetail";
 
 function BuyPage({ Buy, onCancel, onConfirm }) {
 
     if (!Buy) {
         return <h3>No product selected</h3>;
+    }
+
+    // Find original product image
+    const originalProduct = Products.find(
+        item => String(item.id) === String(Buy.id)
+    );
+
+    const imageName = Buy.image || originalProduct?.image;
+
+    let imageSrc = null;
+
+    if (imageName) {
+        try {
+            imageSrc = require(`./Assets/${imageName}.png`);
+        } catch (error) {
+            console.error("Image not found:", imageName);
+        }
     }
 
     return (
@@ -60,29 +80,48 @@ function BuyPage({ Buy, onCancel, onConfirm }) {
 
             <div className="buy-card">
 
-                <h3>{Buy.name}</h3>
+                <div className="buy-product-image">
+                    {imageSrc ? (
+                        <img src={imageSrc} alt={Buy.name} />
+                    ) : (
+                        <div>No image</div>
+                    )}
+                </div>
 
-                <p>Price: ₹{Buy.price}</p>
+                <div className="buy-product-info">
 
-                <p>Quantity: {Buy.quantity}</p>
+                    <h3>{Buy.name}</h3>
 
-                <h4>Total Price: ₹{Buy.totalPrice}</h4>
+                    <p>Brand: {Buy.brand}</p>
 
-                <div className="buy-buttons">
+                    <p>Price: ₹{Buy.price}</p>
 
-                    <button
-                        className="btn btn-secondary"
-                        onClick={onCancel}
-                    >
-                        Cancel
-                    </button>
+                    <p>Quantity: {Buy.quantity}</p>
 
-                    <button
-                        className="btn btn-danger"
-                        onClick={onConfirm}
-                    >
-                        Confirm Buy
-                    </button>
+                    <hr />
+
+                    <h4>
+                        Total Price: ₹
+                        {Number(Buy.totalPrice).toLocaleString("en-IN")}
+                    </h4>
+
+                    <div className="buy-buttons">
+
+                        <button
+                            className="btn-cancel"
+                            onClick={onCancel}
+                        >
+                            Cancel
+                        </button>
+
+                        <button
+                            className="btn-buy"
+                            onClick={onConfirm}
+                        >
+                            Confirm Purchase
+                        </button>
+
+                    </div>
 
                 </div>
 

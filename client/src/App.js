@@ -7,6 +7,7 @@ import Authcard from './Componenets/Authentication';
 import CartPage from './Componenets/CartPage';
 import BuyPage from './Componenets/BuyPage';
 import PurchasedPage from './Componenets/PurchasedPage';
+import ProductDetails from './Componenets/ProductDetails';
 
 const API_URL = "http://localhost:8000/api"
 
@@ -17,24 +18,35 @@ function App(){
   const [page, setPage] = useState('home');
   const [selectedBuy, setSelectedBuy] = useState(null);
   const [purchases, setPurchases] = useState([]);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
+
+  const handleProductClick = (product) => {
+    setSelectedProduct(product);
+    setPage('product-details');
+};
 
   //use to fetch the cart data
-  useEffect(()=>{
-    if(!user) return;
-    console.log("User Data:", user);
-    console.log("User ID:", user.user_id);
-    const fetchCart = async() =>{
-      try{
-        const res = await fetch(`${API_URL}/shops/${user.user_id}`);
-        const data = await res.json();
-        setCart(data)
-      }catch(err){
-        console.error(err)
-        
-      }
-    };
-  fetchCart();
-  },[user]);
+    useEffect(() => {
+        if (!user || !user.user_id) return;
+
+        const fetchCart = async () => {
+            try {
+                const res = await fetch(
+                    `${API_URL}/shops/${user.user_id}`
+                );
+
+                const data = await res.json();
+                setCart(data);
+
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        fetchCart();
+
+}, [user]);
 
 //use to reload the when we add new cart
   const reloadCart = async() =>{
@@ -57,43 +69,88 @@ function App(){
   };
 
 // this helps to send the request of login to the backend 
-  const handleLogin = async(username, password) =>{
-    setError(' '); //clear the previous error
-    const FormData = new URLSearchParams({username , password}) // encodes data to send backend
-    try{
-      const res = await fetch(`${API_URL}/login`, { method: 'POST', body: FormData });
-      const data = await res.json();                                              //Receive backend data
-      // if (!res.ok) throw new Error(data.detail || 'Invalid credentials');         //check the user is exist else throw ann error
-      if (!res.ok) {
-        const message = Array.isArray(data.detail)
-            ? data.detail.map(err => err.msg).join(', ')
-            : data.detail;
-
-        throw new Error(message || 'Invalid credentials');
-    }
-      setUser(data);
-      localStorage.setItem('user', JSON.stringify(data));
-    }catch(err){
-      setError(err.message);
-    }
-  };
-  
-  const handleRegister = async(username,email,number,password) => {
+  const handleLogin = async (username, password) => {
     setError("");
-    const FormData = new URLSearchParams({username,email,number,password});
-    try{
-      const res = await fetch(`${API_URL}/register`, { method: 'POST', body: FormData });
-      const data = await res.json();
-      // if(!res.ok) throw new Error(data.detail || 'Registeration Failed');
-      if (!res.ok) {
-          throw new Error(JSON.stringify(data.detail));
-      }
-      setUser(data);
-      localStorage.setItem('user',JSON.stringify(data));
-    }catch (err){
-      setError(err.message);
+
+    const FormData = new URLSearchParams({
+        username,
+        password
+    });
+
+    try {
+        const res = await fetch(`${API_URL}/login`, {
+            method: 'POST',
+            body: FormData
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            const message = Array.isArray(data.detail)
+                ? data.detail.map(err => err.msg).join(', ')
+                : data.detail;
+
+            throw new Error(message || 'Invalid credentials');
+        }
+
+        // Login successful: update React state
+        setUser(data);
+
+        // Save user details in localStorage
+        localStorage.setItem('user', JSON.stringify(data));
+
+        // Navigate to Home
+        setPage('home');
+
+        // Clear previous errors
+        setError('');
+
+    } catch (err) {
+        setError(err.message);
     }
-  };
+};
+  
+  
+
+    const handleRegister = async (username, email, number, password) => {
+        setError("");
+
+        const FormData = new URLSearchParams({
+            username,
+            email,
+            number,
+            password
+        });
+
+        try {
+            const res = await fetch(`${API_URL}/register`, {
+                method: 'POST',
+                body: FormData
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(
+                    Array.isArray(data.detail)
+                        ? data.detail.map(err => err.msg).join(', ')
+                        : data.detail || 'Registration failed'
+                );
+            }
+
+            // Do not log in automatically after registration
+            setUser(null);
+            localStorage.removeItem('user');
+
+            return true;
+
+        } catch (err) {
+            setError(err.message);
+            return false;
+        }
+    };
+
+
 
   const handleLogout =() =>{
     setUser(null);
@@ -101,29 +158,25 @@ function App(){
     setCart([ ]);
   };
 
-  // const addCart = async(prod_id) =>{
-  //   const FormData = new URLSearchParams({user_id:user.user_id});
-  //   await fetch(`${API_URL}/shops/create/${prod_id}`,{method:'POST',body:FormData});
-  //   reloadCart();
-  // };
-
-
 
 const confirmBuy = async () => {
-    if (!selectedBuy) return;
+    if (!selectedBuy || !user) return;
 
     try {
         const FormData = new URLSearchParams({
             user_id: user.user_id
         });
 
-        const res = await fetch(
-            `${API_URL}/shops/booking/${selectedBuy.id}`,
-            {
-                method: 'POST',
-                body: FormData
-            }
-        );
+        // Choose API based on purchase source
+        const bookingURL =
+            selectedBuy.purchaseType === "direct"
+                ? `${API_URL}/shops/booking-product/${selectedBuy.id}`
+                : `${API_URL}/shops/booking/${selectedBuy.id}`;
+
+        const res = await fetch(bookingURL, {
+            method: 'POST',
+            body: FormData
+        });
 
         const data = await res.json();
 
@@ -131,23 +184,31 @@ const confirmBuy = async () => {
             throw new Error(data.detail || 'Booking failed');
         }
 
-        // Remove the purchased product from the cart
-        await fetch(`${API_URL}/shops/delete/${selectedBuy.id}`, {
-            method: 'POST'
-        });
+        // Delete from cart only when purchased through Cart
+        if (selectedBuy.purchaseType !== "direct") {
+            const deleteRes = await fetch(
+                `${API_URL}/shops/delete/${selectedBuy.id}`,
+                { method: 'POST' }
+            );
+
+            if (!deleteRes.ok) {
+                console.error("Could not remove purchased item from cart.");
+            }
+        }
 
         alert("Your product will be delivered within 5 days.");
 
         setSelectedBuy(null);
         setPage('home');
 
-        reloadCart();
+        await reloadCart();
         await reloadPurchases();
 
     } catch (err) {
         setError(err.message);
     }
 };
+
 
     const reloadPurchases = async () => {
         try {
@@ -165,39 +226,42 @@ const confirmBuy = async () => {
     };
 
 
-  const addCart = async (product) => {
+  
+    const addCart = async (product) => {
+        const FormData = new URLSearchParams({
+            user_id: user.user_id,
+            product_name: product.name,
+            product_category: product.category,
+            product_brand: product.brand,
+            product_price: product.price
+        });
 
-    const FormData = new URLSearchParams({
-        user_id: user.user_id,
-        product_name: product.name,
-        product_category: product.category,
-        product_brand: product.brand,
-        product_price: product.price
-    });
+        try {
+            const res = await fetch(
+                `${API_URL}/shops/create/${product.id}`,
+                {
+                    method: 'POST',
+                    body: FormData
+                }
+            );
 
-    try {
-        const res = await fetch(
-            `${API_URL}/shops/create/${product.id}`,
-            {
-                method: 'POST',
-                body: FormData
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.detail || 'Unable to add product');
             }
-        );
 
-        const data = await res.json();
+            await reloadCart();
 
-        if (!res.ok) {
-            throw new Error(data.detail || 'Unable to add product');
+            return true;
+
+        } catch (err) {
+            console.error("Add Cart Error:", err);
+            setError(err.message);
+            return false;
         }
+    };
 
-        console.log("Product Added:", data);
-
-        reloadCart();
-
-    } catch (err) {
-        console.error("Add Cart Error:", err);
-    }
-};
 
 
   const buyProduct = async(cart_id) =>{
@@ -215,46 +279,15 @@ const confirmBuy = async () => {
     const cancelBuy = async () => {
         if (!selectedBuy) return;
 
-        try {
-            await fetch(`${API_URL}/shops/delete/${selectedBuy.id}`, {
-                method: 'POST'
-            });
-
+        if (selectedBuy.purchaseType === "direct") {
             setSelectedBuy(null);
-            await reloadCart();
-            setPage('cart');
-
-        } catch (err) {
-            console.error("Cancel Error:", err);
+            setPage('product-details');
+            return;
         }
+
+        setSelectedBuy(null);
+        setPage('cart');
     };
-  // return(
-  //   <div>
-  //     <NavBar user = {user} onLogout = {handleLogout}
-  //     onHome={() => setPage('home')}
-  //     onCart={() => setPage('cart')}
-  //     />
-  //     <main >
-  //       {error && <div>{error}</div>}
-  //       {!user?(
-  //         <Authcard
-  //         onLogin={handleLogin}
-  //         onRegister = {handleRegister}
-  //         setError={setError}
-  //         error = {error}
-  //         />
-  //       ): page === 'home' ? (
-  //         <Home tocart={addCart} />
-  //       ):(
-  //         <CartPage
-  //         Cart={cart}
-  //         onDelete={deletePro}
-  //         onBuy={buyProduct}
-  //         />
-  //       )}
-  //     </main>
-  //   </div>
-  // )
 
     const deletePurchase = async (booking_id) => {
         try {
@@ -303,7 +336,17 @@ const confirmBuy = async () => {
                     error={error}
                 />
             ) : page === 'home' ? (
-                <Home tocart={addCart} />
+                <Home
+                    tocart={addCart}
+                    onProductClick={handleProductClick}
+                />
+            ) : page === 'product-details' ? (
+                <ProductDetails
+                    product={selectedProduct}
+                    tocart={addCart}
+                    onBack={() => setPage('home')}
+                    onBuy={handleBuy}
+                />
             ) : page === 'cart' ? (
                 <CartPage
                     Cart={cart}

@@ -7,17 +7,14 @@ from database import get_db
 router = APIRouter(tags=['Auth'])
 
 @router.post('/register')
-def register_user(username:str = Form(...),email:str = Form(...),
-                  number: int = Form(...),password:str = Form(...), db:Session = Depends(get_db)):
-    existing_user = db.query(User).filter(
-        (User.username == username.strip()) | (User.email == email.strip())
-    ).first()
+def register_user(username:str = Form(...),email:str = Form(...),number: int = Form(...),password:str = Form(...), 
+                  db:Session = Depends(get_db)):
+    existing_user = db.query(User).filter((User.username == username.strip()) | (User.email == email.strip())).first()
 
     if existing_user:
         raise HTTPException(status_code=400,detail='User is already taken please login')
 
-    new_user =User(username= username.strip(),email = email.strip(),
-                   number= number, h_password = hashing_password(password))
+    new_user =User(username= username.strip(),email = email.strip(),number= number, h_password = hashing_password(password))
     db.add(new_user)
     db.commit()
     db.refresh(new_user)

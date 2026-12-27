@@ -15,13 +15,43 @@ router = APIRouter(tags=['SHOP'])
 
 
 # View cart products
+# @router.get('/shops/{user_id}')
+# def list_prod(user_id: int, db: Session = Depends(get_db)):
+
+#     user = db.query(User).filter(User.id == user_id).first()
+
+#     if not user:
+#         raise HTTPException(status_code=404, detail='User is not Found')
+
+#     cart_items = db.query(Cart).filter(
+#         Cart.user_detail == user_id
+#     ).all()
+
+#     result = []
+
+#     for item in cart_items:
+#         result.append({
+#             "id": item.id,
+#             "name": item.prod_cart.product_name,
+#             "price": item.prod_cart.product_price,
+#             "quantity": item.quantity
+#         })
+
+#     return result
+
+
+
+# View cart products
 @router.get('/shops/{user_id}')
 def list_prod(user_id: int, db: Session = Depends(get_db)):
 
     user = db.query(User).filter(User.id == user_id).first()
 
     if not user:
-        raise HTTPException(status_code=404, detail='User is not Found')
+        raise HTTPException(
+            status_code=404,
+            detail='User is not Found'
+        )
 
     cart_items = db.query(Cart).filter(
         Cart.user_detail == user_id
@@ -30,14 +60,21 @@ def list_prod(user_id: int, db: Session = Depends(get_db)):
     result = []
 
     for item in cart_items:
+
+        product = item.prod_cart
+
         result.append({
-            "id": item.id,
-            "name": item.prod_cart.product_name,
-            "price": item.prod_cart.product_price,
+            "id": item.id,  # Cart ID
+            "product_id": product.id,  # Actual Product ID
+            "name": product.product_name,
+            "category": product.product_category,
+            "brand": product.product_brand,
+            "price": product.product_price,
             "quantity": item.quantity
         })
 
     return result
+
 
 #Add to cart
 # @router.post('/shops/create/{prod_id}')
@@ -164,3 +201,34 @@ def delete_booking(
     db.commit()
 
     return {"message": "Booking deleted successfully"}
+
+
+# Direct purchase from Product Details page
+@router.post('/shops/booking-product/{prod_id}')
+def book_direct_product(
+    prod_id: int,
+    user_id: int = Form(...),
+    db: Session = Depends(get_db)
+):
+    # Check whether the product exists
+    product = db.query(Product).filter(
+        Product.id == prod_id
+    ).first()
+
+    if not product:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
+
+    # Create booking directly without requiring a cart entry
+    book_pro = Booking(
+        user_detail=user_id,
+        product_detail=product.id
+    )
+
+    db.add(book_pro)
+    db.commit()
+    db.refresh(book_pro)
+
+    return book_pro
