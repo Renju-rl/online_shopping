@@ -9,7 +9,6 @@ router = APIRouter(
     tags=["AI Visual Search"]
 )
 
-
 @router.post("/visual-search")
 async def visual_search(file: UploadFile = File(...)):
 

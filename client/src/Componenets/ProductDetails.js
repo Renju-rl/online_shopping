@@ -33,8 +33,9 @@ function ProductDetails({ product, onBack, tocart, onBuy }) {
     const handleBuyNow = () => {
         onBuy({
             ...product,
+            purchaseType: "direct",
             quantity: 1,
-            totalPrice: product.price
+            totalPrice: Number(product.price)
         });
     };
 

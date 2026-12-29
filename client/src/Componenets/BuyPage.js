@@ -1,5 +1,4 @@
 import React from "react";
-import { Products } from "./ProductDetail";
 
 function BuyPage({ Buy, onCancel, onConfirm }) {
 
@@ -7,24 +6,26 @@ function BuyPage({ Buy, onCancel, onConfirm }) {
         return <h3>No product selected</h3>;
     }
 
-    // Find original product image
-    const originalProduct = Products.find(
-        item => String(item.id) === String(Buy.id)
-    );
-
-    const imageName = Buy.image || originalProduct?.image;
+    const imageName = Buy.image;
 
     let imageSrc = null;
 
     if (imageName) {
+
         try {
+
             imageSrc = require(`./Assets/${imageName}.png`);
+
         } catch (error) {
+
             console.error("Image not found:", imageName);
+
         }
+
     }
 
     return (
+
         <div className="buy-container">
 
             <h2>Purchase Details</h2>
@@ -32,11 +33,20 @@ function BuyPage({ Buy, onCancel, onConfirm }) {
             <div className="buy-card">
 
                 <div className="buy-product-image">
+
                     {imageSrc ? (
-                        <img src={imageSrc} alt={Buy.name} />
+
+                        <img
+                            src={imageSrc}
+                            alt={Buy.name}
+                        />
+
                     ) : (
+
                         <div>No image</div>
+
                     )}
+
                 </div>
 
                 <div className="buy-product-info">
@@ -45,14 +55,38 @@ function BuyPage({ Buy, onCancel, onConfirm }) {
 
                     <p>Brand: {Buy.brand}</p>
 
-                    <p>Price: ₹{Buy.price}</p>
+                    <p>
+                        Price: ₹
+                        {Number(Buy.price).toLocaleString("en-IN")}
+                    </p>
 
-                    <p>Quantity: {Buy.quantity}</p>
+                    <p>Quantity: {Buy.quantity || 1}</p>
+
                     <hr />
-                    <h4> Total Price: ₹ {Number(Buy.totalPrice).toLocaleString("en-IN")}</h4>
+
+                    <h4>
+                        Total Price: ₹
+                        {Number(
+                            Buy.totalPrice || Buy.price
+                        ).toLocaleString("en-IN")}
+                    </h4>
+
                     <div className="buy-buttons">
-                        <button className="btn-cancel" onClick={onCancel}> Cancel</button>
-                        <button className="btn-buy" onClick={onConfirm}>Confirm Purchase</button>
+
+                        <button
+                            className="btn-cancel"
+                            onClick={onCancel}
+                        >
+                            Cancel
+                        </button>
+
+                        <button
+                            className="btn-buy"
+                            onClick={onConfirm}
+                        >
+                            Confirm Purchase
+                        </button>
+
                     </div>
 
                 </div>
@@ -60,7 +94,9 @@ function BuyPage({ Buy, onCancel, onConfirm }) {
             </div>
 
         </div>
+
     );
+
 }
 
 export default BuyPage;

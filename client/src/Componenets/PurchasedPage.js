@@ -3,6 +3,8 @@ import { Products } from "./ProductDetail";
 
 function PurchasedPage({ purchases, onDelete }) {
 
+    const purchaseList = Array.isArray(purchases) ? purchases : [];
+
     return (
 
         <div className="shopping-page">
@@ -13,7 +15,7 @@ function PurchasedPage({ purchases, onDelete }) {
                 <p>View the products you have purchased.</p>
             </div>
 
-            {purchases.length === 0 ? (
+            {purchaseList.length === 0 ? (
 
                 <div className="empty-state">
                     <h2>No purchases yet</h2>
@@ -24,29 +26,37 @@ function PurchasedPage({ purchases, onDelete }) {
 
                 <div className="cart-list">
 
-                    {purchases.map((product, index) => {
+                    {purchaseList.map((product, index) => {
 
+                        // Find original product using its name
                         const originalProduct = Products.find(
                             item =>
-                                String(item.id) === String(product.id)
+                                item.name.trim().toLowerCase() ===
+                                String(product.name).trim().toLowerCase()
                         );
 
-                        const imageName =
-                            product.image || originalProduct?.image;
+                        // Get the correct original image
+                        const imageName = originalProduct?.image;
 
                         let imageSrc = null;
 
                         if (imageName) {
+
                             try {
+
                                 imageSrc = require(
                                     `./Assets/${imageName}.png`
                                 );
+
                             } catch (error) {
+
                                 console.error(
-                                    "Image not found:",
+                                    "Product image not found:",
                                     imageName
                                 );
+
                             }
+
                         }
 
                         return (
@@ -55,6 +65,8 @@ function PurchasedPage({ purchases, onDelete }) {
                                 className="cart-item"
                                 key={`${product.id}-${index}`}
                             >
+
+                                {/* Product Image */}
 
                                 <div className="cart-image-wrap">
 
@@ -67,11 +79,16 @@ function PurchasedPage({ purchases, onDelete }) {
 
                                     ) : (
 
-                                        <div>No image</div>
+                                        <div className="image-fallback">
+                                            No image
+                                        </div>
 
                                     )}
 
                                 </div>
+
+
+                                {/* Product Information */}
 
                                 <div className="cart-item-info">
 
@@ -79,41 +96,24 @@ function PurchasedPage({ purchases, onDelete }) {
                                         {product.category || "PRODUCT"}
                                     </span>
 
-                                    <h2 className="cart-product-name">
-                                        {product.name}
-                                    </h2>
+                                    <h2 className="cart-product-name">{product.name}</h2>
 
-                                    <p className="cart-brand">
-                                        {product.brand}
-                                    </p>
+                                    {product.brand && (
 
-                                    <p>
-                                        Quantity: {product.quantity || 1}
-                                    </p>
+                                        <p className="cart-brand">{product.brand}</p>
+                                    )}
+
+                                    <p> Quantity: {product.quantity || 1} </p>
 
                                     <strong className="cart-product-price">
-                                        ₹
-                                        {Number(
-                                            product.totalPrice ||
-                                            product.price
-                                        ).toLocaleString("en-IN")}
+                                        ₹ {Number( product.totalPrice || product.price).toLocaleString("en-IN")}
                                     </strong>
-
-                                    <p className="delivery-status">
-                                        ✓ Purchase Confirmed
-                                    </p>
-
+                                    <p className="delivery-status">✓ Purchase Confirmed</p>
                                 </div>
 
+                                {/* Delete Button */}
                                 <div className="cart-item-actions">
-
-                                    <button
-                                        className="btn-remove"
-                                        onClick={() => onDelete(product.id)}
-                                    >
-                                        Delete
-                                    </button>
-
+                                    <button className="btn-remove" onClick={() => onDelete(product.id)}>Delete</button>
                                 </div>
 
                             </article>
@@ -129,6 +129,7 @@ function PurchasedPage({ purchases, onDelete }) {
         </div>
 
     );
+
 }
 
 export default PurchasedPage;

@@ -36,19 +36,26 @@ function CartPage({ Cart, onDelete, onBuy }) {
             )
         }));
     };
-
     const handleBuy = (product) => {
+
+        const originalProduct = Products.find(
+            item => String(item.id) === String(product.product_id)
+        );
+
         const quantity = quantities[product.id] || 1;
-        const image = getProductImage(product);
 
         onBuy({
+
             ...product,
-            image: Products.find(
-                item => String(item.id) === String(product.product_id)
-            )?.image,
+
+            image: originalProduct?.image || product.image,
+
             quantity,
+
             totalPrice: Number(product.price) * quantity
+
         });
+
     };
 
     const cartItems = Array.isArray(Cart) ? Cart : [];
@@ -126,33 +133,12 @@ function CartPage({ Cart, onDelete, onBuy }) {
                                         Unit price: ₹
                                         {Number(product.price).toLocaleString("en-IN")}
                                     </p>
-
                                     <div className="cart-bottom-row">
-
                                         <div className="quantity-control">
+                                            <button className="quantity-btn" onClick={() => handleQuantity(product.id, -1)}> − </button>
+                                            <span className="quantity-value"> {quantity}</span>
 
-                                            <button
-                                                className="quantity-btn"
-                                                onClick={() =>
-                                                    handleQuantity(product.id, -1)
-                                                }
-                                            >
-                                                −
-                                            </button>
-
-                                            <span className="quantity-value">
-                                                {quantity}
-                                            </span>
-
-                                            <button
-                                                className="quantity-btn"
-                                                onClick={() =>
-                                                    handleQuantity(product.id, 1)
-                                                }
-                                            >
-                                                +
-                                            </button>
-
+                                            <button className="quantity-btn" onClick={() => handleQuantity(product.id, 1)}>+</button>
                                         </div>
 
                                         <strong className="cart-product-price">
@@ -166,19 +152,8 @@ function CartPage({ Cart, onDelete, onBuy }) {
 
                                 <div className="cart-item-actions">
 
-                                    <button
-                                        className="btn-remove"
-                                        onClick={() => onDelete(product.id)}
-                                    >
-                                        Remove
-                                    </button>
-
-                                    <button
-                                        className="btn-buy"
-                                        onClick={() => handleBuy(product)}
-                                    >
-                                        Buy now
-                                    </button>
+                                    <button className="btn-remove" onClick={() => onDelete(product.id)}> Remove</button>
+                                    <button className="btn-buy" onClick={() => handleBuy(product)}> Buy now</button>
 
                                 </div>
 

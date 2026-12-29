@@ -12,7 +12,6 @@ from io import BytesIO
 from PIL import Image
 from transformers import CLIPProcessor, CLIPModel
 
-
 CATEGORY_PROMPTS = {
     "Mobile": "A smartphone or mobile phone",
     "Laptop": "A laptop computer",
@@ -289,100 +288,3 @@ def search_product(uploaded_image, top_k=5):
             break
 
     return results
-
-
-
-
-# def search_product(uploaded_image, top_k=5):
-
-#     index, product_ids = load_product_index()
-
-#     # Read uploaded image
-#     image = Image.open(uploaded_image).convert("RGB")
-
-#     # Generate image embedding
-#     inputs = processor(
-#         images=image,
-#         return_tensors="pt"
-#     ).to(device)
-
-#     with torch.no_grad():
-
-#         image_features = model.get_image_features(**inputs)
-
-#         if hasattr(image_features, "pooler_output"):
-#             image_features = image_features.pooler_output
-
-#         image_features = image_features / image_features.norm(
-#             dim=-1,
-#             keepdim=True
-#         )
-
-#         # Detect product category using CLIP
-#         categories = list(CATEGORY_PRODUCTS.keys())
-
-#         prompts = [
-#             f"A product photo of {category}"
-#             for category in categories
-#         ]
-
-#         text_inputs = processor(
-#             text=prompts,
-#             return_tensors="pt",
-#             padding=True
-#         ).to(device)
-
-#         text_features = model.get_text_features(**text_inputs)
-
-#         if hasattr(text_features, "pooler_output"):
-#             text_features = text_features.pooler_output
-
-#         text_features = text_features / text_features.norm(
-#             dim=-1,
-#             keepdim=True
-#         )
-
-#         # Find the most likely category
-#         category_scores = image_features @ text_features.T
-
-#         category_index = category_scores.argmax(dim=-1).item()
-
-#         detected_category = categories[category_index]
-
-#     print("Detected category:", detected_category)
-
-#     # Get IDs belonging to the detected category
-#     allowed_ids = CATEGORY_PRODUCTS[detected_category]
-
-#     # Search all products using FAISS
-#     query_embedding = (
-#         image_features.cpu().numpy().astype("float32")
-#     )
-
-#     scores, indices = index.search(
-#         query_embedding,
-#         index.ntotal
-#     )
-
-#     results = []
-
-#     # Keep only products from the detected category
-#     for score, idx in zip(scores[0], indices[0]):
-
-#         if idx == -1:
-#             continue
-
-#         product_id = product_ids[idx]
-
-#         if product_id in allowed_ids:
-
-#             results.append({
-#                 "product_id": product_id,
-#                 "category": detected_category,
-#                 "similarity": round(float(score), 4)
-#             })
-
-#         if len(results) >= top_k:
-#             break
-
-#     return results
