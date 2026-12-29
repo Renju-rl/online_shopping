@@ -1,52 +1,3 @@
-// import React from "react";
-
-// function BuyPage({ Buy, onCancel, onConfirm }) {
-
-//     if (!Buy) {
-//         return <h3>No product selected</h3>;
-//     }
-
-//     return (
-//         <div className="buy-container">
-
-//             <h2>Purchase Details</h2>
-
-//             <div className="buy-card">
-
-//                 <h3>{Buy.name}</h3>
-
-//                 <p>Price: ₹{Buy.price}</p>
-
-//                 <p>Quantity: {Buy.quantity}</p>
-
-//                 <h4>Total Price: ₹{Buy.totalPrice}</h4>
-
-//                 <div className="buy-buttons">
-
-//                     <button
-//                         className="btn btn-secondary"
-//                         onClick={onCancel}
-//                     >
-//                         Cancel
-//                     </button>
-
-//                     <button
-//                         className="btn btn-danger"
-//                         onClick={onConfirm}
-//                     >
-//                         Confirm Buy
-//                     </button>
-
-//                 </div>
-
-//             </div>
-
-//         </div>
-//     );
-// }
-
-// export default BuyPage;
-
 import React from "react";
 import { Products } from "./ProductDetail";
 
@@ -97,30 +48,11 @@ function BuyPage({ Buy, onCancel, onConfirm }) {
                     <p>Price: ₹{Buy.price}</p>
 
                     <p>Quantity: {Buy.quantity}</p>
-
                     <hr />
-
-                    <h4>
-                        Total Price: ₹
-                        {Number(Buy.totalPrice).toLocaleString("en-IN")}
-                    </h4>
-
+                    <h4> Total Price: ₹ {Number(Buy.totalPrice).toLocaleString("en-IN")}</h4>
                     <div className="buy-buttons">
-
-                        <button
-                            className="btn-cancel"
-                            onClick={onCancel}
-                        >
-                            Cancel
-                        </button>
-
-                        <button
-                            className="btn-buy"
-                            onClick={onConfirm}
-                        >
-                            Confirm Purchase
-                        </button>
-
+                        <button className="btn-cancel" onClick={onCancel}> Cancel</button>
+                        <button className="btn-buy" onClick={onConfirm}>Confirm Purchase</button>
                     </div>
 
                 </div>
