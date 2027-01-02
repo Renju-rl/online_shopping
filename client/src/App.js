@@ -23,19 +23,17 @@ function App(){
 
   const handleProductClick = (product) => {
     setSelectedProduct(product);
-    setPage('product-details');
+    // here when we click product it set the page to product detail page instead of home page
+    setPage('product-details'); 
 };
 
   //use to fetch the cart data
     useEffect(() => {
-        if (!user || !user.user_id) return;
-
+        if (!user || !user.user_id) return; //if user is missing stop execution
+        
         const fetchCart = async () => {
             try {
-                const res = await fetch(
-                    `${API_URL}/shops/${user.user_id}`
-                );
-
+                const res = await fetch(`${API_URL}/shops/${user.user_id}`);
                 const data = await res.json();
                 setCart(data);
 
@@ -43,9 +41,7 @@ function App(){
                 console.error(err);
             }
         };
-
         fetchCart();
-
 }, [user]);
 
 //use to reload the when we add new cart

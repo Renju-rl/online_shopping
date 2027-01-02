@@ -15,7 +15,7 @@ app.add_middleware(
     allow_methods= ['*'],
     allow_headers=['*'],
 )
-
+# prefix means adding a common starting path to all the API routes inside a router
 app.include_router(auth_router.router,prefix="/api")
 app.include_router(shop_router.router,prefix="/api")
 app.include_router(visual_search_router)
